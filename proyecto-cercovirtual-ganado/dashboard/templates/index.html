@@ -1,0 +1,554 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CVG · Cerco Virtual Ganadero</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+/* =====================================================================
+   TEMAS: cada tema solo define variables; la estructura es la misma.
+   ===================================================================== */
+html,html[data-theme=terminal]{
+  --ff:"Lucida Console","Courier New",monospace; --fs:15px; --ff-mono:"Lucida Console","Courier New",monospace;
+  --bg:#030605 radial-gradient(ellipse at center,#0f1f18 0%,#030605 78%);
+  --fg:#5dff8a; --muted:#58d6ff; --sub-fg:#58d6ff; --ok:#5dff8a; --warn:#ffb000; --bad:#ff5a4d; --gris:#7d8a95;
+  --glow:0 0 6px rgba(93,255,138,.4); --gl:8px;
+  --title-fg:#e3e8ec; --title-shadow:0 0 10px rgba(88,214,255,.55),2px 2px 0 #1b2a38; --h1-tt:uppercase; --h1-ls:.06em;
+  --badge-bg:transparent; --badge-fg:#e3e8ec; --badge-bc:#e3e8ec; --badge-r:0;
+  --panel-bg:#09110d; --panel-bw:2px; --panel-bc:#e3e8ec #4b555e #4b555e #e3e8ec; --panel-outline:2px solid #000; --panel-r:0; --panel-shadow:none;
+  --h2-bg:linear-gradient(90deg,#10294a,#2f65a0); --h2-fg:#fff; --h2-tt:uppercase; --h2-ls:.14em; --h2-fs:13px; --h2-fw:700; --h2-pad:4px 10px; --h2-bb:none;
+  --btn-bg:#9aa5af; --btn-fg:#000; --btn-bc:#fff #4b555e #4b555e #fff; --btn-bc-act:#4b555e #fff #fff #4b555e; --btn-r:0; --btn-tt:uppercase; --btn-fs:12px;
+  --sec-bg:#5c6670; --sec-fg:#fff; --sec-bc:#fff #4b555e #4b555e #fff;
+  --okb-bg:#35b560; --okb-fg:#000; --badb-bg:#c62d24; --badb-fg:#fff;
+  --in-bg:#000; --in-fg:#5dff8a; --in-bc:#4b555e #e3e8ec #e3e8ec #4b555e; --in-r:0;
+  --well-bg:#000; --well-bc:#4b555e #e3e8ec #e3e8ec #4b555e; --well-r:0;
+  --stripes:repeating-linear-gradient(90deg,transparent 0,transparent 8px,#000 8px,#000 10px);
+  --banner-bg:#2a0a08; --banner-bg2:#4a100c; --banner-fg:#ffd2cc; --banner-bc:#ff5a4d; --banner-bw:3px; --banner-shadow:0 0 22px rgba(255,90,77,.45);
+  --scan:repeating-linear-gradient(0deg,rgba(0,0,0,.22) 0,rgba(0,0,0,.22) 1px,transparent 1px,transparent 3px);
+  --sep:#4b555e; --label-tt:uppercase; --label-fs:12px; --pie-fg:#ffb000;
+  --lamp:64px; --cross:2px;
+  --tip-bg:#000; --tip-fg:#5dff8a; --tip-bc:#e3e8ec; --tip-r:0;
+  --linea:#e3e8ec; --centro:#58d6ff;
+  --log-err:#ff5a4d; --log-me:#ffb000; --log-ok:#58d6ff;
+  --pill:0;
+  color-scheme:dark;
+}
+html[data-theme=clasico]{
+  --ff:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; --fs:14px; --ff-mono:ui-monospace,Consolas,monospace;
+  --bg:#0f172a; --fg:#e5e7eb; --muted:#9ca3af; --sub-fg:#9ca3af; --ok:#22c55e; --warn:#eab308; --bad:#ef4444; --gris:#9ca3af;
+  --glow:none; --gl:0px;
+  --title-fg:#e5e7eb; --title-shadow:none; --h1-tt:none; --h1-ls:0;
+  --badge-bg:#3b82f6; --badge-fg:#fff; --badge-bc:#3b82f6; --badge-r:8px;
+  --panel-bg:#111827; --panel-bw:1px; --panel-bc:#1f2937; --panel-outline:none; --panel-r:10px; --panel-shadow:none;
+  --h2-bg:transparent; --h2-fg:#9ca3af; --h2-tt:uppercase; --h2-ls:.06em; --h2-fs:12px; --h2-fw:600; --h2-pad:12px 16px 2px; --h2-bb:none;
+  --btn-bg:#3b82f6; --btn-fg:#fff; --btn-bc:#3b82f6; --btn-bc-act:#2563eb; --btn-r:8px; --btn-tt:none; --btn-fs:13px;
+  --sec-bg:#1f2937; --sec-fg:#e5e7eb; --sec-bc:#1f2937;
+  --okb-bg:#16a34a; --okb-fg:#fff; --badb-bg:#dc2626; --badb-fg:#fff;
+  --in-bg:#0b1220; --in-fg:#e5e7eb; --in-bc:#1f2937; --in-r:6px;
+  --well-bg:#0b1220; --well-bc:#1f2937; --well-r:10px;
+  --stripes:none;
+  --banner-bg:#3b0d0d; --banner-bg2:#5a1414; --banner-fg:#fecaca; --banner-bc:#ef4444; --banner-bw:1px; --banner-shadow:none;
+  --scan:none; --sep:#1f2937; --label-tt:none; --label-fs:12px; --pie-fg:#9ca3af;
+  --lamp:44px; --cross:0px;
+  --tip-bg:#111827; --tip-fg:#e5e7eb; --tip-bc:#374151; --tip-r:6px;
+  --linea:#ffffff; --centro:#ffffff;
+  --log-err:#f87171; --log-me:#facc15; --log-ok:#60a5fa;
+  --pill:1; --pill-fg:#0b1220;
+  color-scheme:dark;
+}
+html[data-theme=pro]{
+  --ff:"Inter","Segoe UI",system-ui,-apple-system,Roboto,sans-serif; --fs:14px; --ff-mono:ui-monospace,"Cascadia Mono",Consolas,monospace;
+  --bg:#f3f5f8; --fg:#111827; --muted:#6b7280; --sub-fg:#6b7280; --ok:#16a34a; --warn:#d97706; --bad:#dc2626; --gris:#9ca3af;
+  --glow:none; --gl:0px;
+  --title-fg:#0f172a; --title-shadow:none; --h1-tt:none; --h1-ls:-.01em;
+  --badge-bg:#2563eb; --badge-fg:#fff; --badge-bc:#2563eb; --badge-r:10px;
+  --panel-bg:#fff; --panel-bw:1px; --panel-bc:#e5e7eb; --panel-outline:none; --panel-r:14px; --panel-shadow:0 1px 2px rgba(16,24,40,.05),0 2px 6px rgba(16,24,40,.06);
+  --h2-bg:transparent; --h2-fg:#111827; --h2-tt:none; --h2-ls:0; --h2-fs:15px; --h2-fw:600; --h2-pad:14px 16px 12px; --h2-bb:1px solid #eef0f3;
+  --btn-bg:#2563eb; --btn-fg:#fff; --btn-bc:#2563eb; --btn-bc-act:#1d4ed8; --btn-r:8px; --btn-tt:none; --btn-fs:13px;
+  --sec-bg:#fff; --sec-fg:#374151; --sec-bc:#d1d5db;
+  --okb-bg:#16a34a; --okb-fg:#fff; --badb-bg:#dc2626; --badb-fg:#fff;
+  --in-bg:#fff; --in-fg:#111827; --in-bc:#d1d5db; --in-r:8px;
+  --well-bg:#f9fafb; --well-bc:#e5e7eb; --well-r:10px;
+  --stripes:none;
+  --banner-bg:#fef2f2; --banner-bg2:#fee2e2; --banner-fg:#7f1d1d; --banner-bc:#fca5a5; --banner-bw:1px; --banner-shadow:0 6px 18px rgba(220,38,38,.14);
+  --scan:none; --sep:#e5e7eb; --label-tt:none; --label-fs:12px; --pie-fg:#6b7280;
+  --lamp:40px; --cross:0px;
+  --tip-bg:#fff; --tip-fg:#111827; --tip-bc:#d1d5db; --tip-r:6px;
+  --linea:#ffffff; --centro:#2563eb;
+  --log-err:#dc2626; --log-me:#b45309; --log-ok:#2563eb;
+  --pill:1; --pill-fg:#fff;
+  color-scheme:light;
+}
+
+/* =====================================================================
+   ESTRUCTURA
+   ===================================================================== */
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--fg);font:var(--fs)/1.5 var(--ff);text-shadow:var(--glow);
+  padding:clamp(10px,2vw,24px);--col:var(--gris)}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:2000;background:var(--scan)}
+body[data-s=NORMAL]{--col:var(--ok)}
+body[data-s=ADVERTENCIA]{--col:var(--warn)}
+body[data-s=ALERTA]{--col:var(--bad)}
+.wrap{max-width:1400px;margin:auto;display:grid;gap:14px}
+header{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;border-bottom:2px solid var(--sep);padding-bottom:12px}
+html[data-theme=pro] header{border-bottom:0;padding-bottom:0}
+h1{margin:0;font:700 clamp(20px,3.4vw,32px)/1.1 var(--ff);text-transform:var(--h1-tt);letter-spacing:var(--h1-ls);color:var(--title-fg);text-shadow:var(--title-shadow)}
+.badge{display:inline-block;padding:0 8px;margin-right:10px;border:3px solid var(--badge-bc);border-radius:var(--badge-r);background:var(--badge-bg);color:var(--badge-fg);letter-spacing:.12em}
+html:not([data-theme=terminal]) .badge{border-width:0;padding:2px 10px;font-size:.8em;letter-spacing:.04em;vertical-align:middle}
+.sub{color:var(--sub-fg);margin:6px 0 0}
+.derecha{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:center}
+.tema{display:flex;align-items:center;gap:8px}
+.tema label{margin:0}
+.tema select{width:auto}
+.board{display:flex;gap:14px;align-items:center}
+.lamp{position:relative;flex:none;width:var(--lamp);height:var(--lamp);border-radius:50%;border:2px solid var(--col);box-shadow:0 0 12px var(--col);
+  background:linear-gradient(var(--col),var(--col)) 50% 50%/var(--cross) 100% no-repeat,linear-gradient(var(--col),var(--col)) 50% 50%/100% var(--cross) no-repeat}
+.lamp::after{content:"";position:absolute;inset:30%;border:2px solid var(--col);border-radius:50%;background:var(--panel-bg)}
+html:not([data-theme=terminal]) .lamp{box-shadow:0 0 0 4px color-mix(in srgb,var(--col) 20%,transparent)}
+html:not([data-theme=terminal]) .lamp::after{inset:22%;background:var(--col);border:0}
+[data-s=ALERTA] .lamp{animation:par .5s steps(2) infinite}
+html[data-theme=terminal] [data-s=ALERTA] .lamp{box-shadow:0 0 26px var(--col),inset 0 0 14px var(--col)}
+[data-s=ADVERTENCIA] .lamp{animation:par 1s steps(2) infinite}
+@keyframes par{50%{opacity:.25}}
+@media (prefers-reduced-motion:reduce){.lamp,#banner,.vaca .st{animation:none!important}}
+.big{font:700 clamp(18px,2.6vw,24px)/1.1 var(--ff);text-transform:var(--h1-tt);color:var(--col);text-shadow:0 0 var(--gl) var(--col)}
+.who{color:var(--muted);margin-top:4px;font-size:13px;text-shadow:none}
+
+#banner{display:none;background:var(--banner-bg);border:var(--banner-bw) solid var(--banner-bc);border-radius:var(--panel-r);color:var(--banner-fg);padding:12px 16px;
+  align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;box-shadow:var(--banner-shadow);animation:aviso 1s steps(2) infinite;text-shadow:none}
+#banner.on{display:flex}
+#banner b{color:var(--bad);font-size:clamp(16px,2.4vw,21px);text-transform:var(--h1-tt);letter-spacing:var(--h1-ls);text-shadow:0 0 var(--gl) var(--bad)}
+#banner.reconocida{animation:none;opacity:.85}
+@keyframes aviso{50%{background:var(--banner-bg2)}}
+
+.main{display:grid;grid-template-columns:minmax(0,1fr) 390px;gap:14px;align-items:start}
+@media (max-width:980px){.main{grid-template-columns:1fr}}
+.col{display:grid;gap:14px}
+.panel{background:var(--panel-bg);border:var(--panel-bw) solid;border-color:var(--panel-bc);outline:var(--panel-outline);border-radius:var(--panel-r);
+  box-shadow:var(--panel-shadow);padding:0 16px 16px;overflow:hidden}
+h2{margin:0 -16px 14px;padding:var(--h2-pad);font:var(--h2-fw) var(--h2-fs)/1.6 var(--ff);text-transform:var(--h2-tt);letter-spacing:var(--h2-ls);
+  color:var(--h2-fg);text-shadow:none;background:var(--h2-bg);border-bottom:var(--h2-bb)}
+.panel.mapa{padding:0}
+.panel.mapa h2{margin:0}
+#mapa{height:calc(100vh - 230px);min-height:420px;isolation:isolate}
+html[data-theme=terminal] #mapa{border-top:2px solid #000}
+
+button,input,select{font:inherit}
+button{background:var(--btn-bg);color:var(--btn-fg);text-shadow:none;border:2px solid;border-color:var(--btn-bc);border-radius:var(--btn-r);padding:7px 12px;cursor:pointer;
+  font-weight:700;text-transform:var(--btn-tt);font-size:var(--btn-fs);letter-spacing:.03em}
+html:not([data-theme=terminal]) button{border-width:1px;font-weight:600;padding:8px 14px;letter-spacing:0;transition:filter .15s}
+html:not([data-theme=terminal]) button:hover:not(:disabled){filter:brightness(.95)}
+button:active:not(:disabled){border-color:var(--btn-bc-act);transform:translate(1px,1px)}
+html:not([data-theme=terminal]) button:active:not(:disabled){transform:none}
+button.sec{background:var(--sec-bg);color:var(--sec-fg);border-color:var(--sec-bc)}
+button.ok{background:var(--okb-bg);color:var(--okb-fg);border-color:var(--okb-bg)}
+button.bad{background:var(--badb-bg);color:var(--badb-fg);border-color:var(--badb-bg)}
+html[data-theme=terminal] button.ok,html[data-theme=terminal] button.bad{border-color:var(--btn-bc)}
+button:disabled{opacity:.4;cursor:not-allowed}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px dashed var(--warn);outline-offset:2px}
+html:not([data-theme=terminal]) :is(button,input,select):focus-visible{outline:2px solid var(--btn-bg);outline-style:solid}
+input,select{background:var(--in-bg);color:var(--in-fg);border:2px solid;border-color:var(--in-bc);border-radius:var(--in-r);padding:6px 8px;text-shadow:inherit;width:100%}
+html:not([data-theme=terminal]) :is(input,select){border-width:1px;padding:7px 10px}
+input[type=range]{padding:0;border:0;background:transparent;accent-color:var(--ok)}
+html[data-theme=pro] input[type=range]{accent-color:var(--btn-bg)}
+label{display:block;color:var(--muted);text-shadow:none;font-size:var(--label-fs);margin:8px 0 3px;text-transform:var(--label-tt);letter-spacing:.04em}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.nota{color:var(--muted);font-size:12px;text-shadow:none;margin-top:8px}
+
+.vaca{border:2px solid;border-color:var(--well-bc);border-radius:var(--well-r);background:var(--well-bg);padding:8px 10px;margin-bottom:10px;--vc:var(--gris)}
+html:not([data-theme=terminal]) .vaca{border-width:1px;padding:10px 12px}
+.vaca.e0{--vc:var(--ok)} .vaca.e1{--vc:var(--warn)} .vaca.e2{--vc:var(--bad)} .vaca.vieja{opacity:.55}
+html[data-theme=pro] .vaca.e2:not(.vieja){border-color:#fca5a5;background:#fff7f7}
+.vaca .t{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;font-weight:700;color:var(--title-fg);text-shadow:none}
+.vaca .st{color:var(--vc);text-shadow:0 0 var(--gl) var(--vc);text-transform:uppercase}
+html:not([data-theme=terminal]) .vaca .st{background:var(--vc);color:var(--pill-fg);padding:1px 10px;border-radius:999px;font-size:12px;text-transform:none;font-weight:600}
+.vaca.e2:not(.vieja) .st{animation:par .5s steps(2) infinite}
+html:not([data-theme=terminal]) .vaca.e2:not(.vieja) .st{animation:par 1.2s ease-in-out infinite}
+.f{display:flex;justify-content:space-between;font-size:13px;font-variant-numeric:tabular-nums}
+.f span:first-child{color:var(--muted);text-shadow:none}
+.meter{position:relative;height:12px;background:var(--well-bg);border:2px solid;border-color:var(--well-bc);margin:4px 0 6px;overflow:hidden}
+html:not([data-theme=terminal]) .meter{height:8px;border:0;border-radius:99px;background:color-mix(in srgb,var(--gris) 25%,transparent)}
+.meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--bad) 0%,var(--warn) 35%,var(--ok) 70%);border-radius:inherit}
+.meter::after{content:"";position:absolute;inset:0;background:var(--stripes)}
+
+#log{height:200px;overflow:auto;background:var(--well-bg);color:var(--fg);border:2px solid;border-color:var(--well-bc);border-radius:var(--well-r);padding:8px;font:12px/1.5 var(--ff-mono)}
+html:not([data-theme=terminal]) #log{border-width:1px}
+#log .err{color:var(--log-err);text-shadow:0 0 var(--gl) var(--log-err)} #log .me{color:var(--log-me)} #log .ok{color:var(--log-ok)}
+.pie{border-top:2px dashed var(--sep);padding-top:10px;color:var(--pie-fg);font-size:12px;letter-spacing:.06em;text-transform:var(--label-tt);text-shadow:none}
+html:not([data-theme=terminal]) .pie{border-top-style:solid;border-top-width:1px;letter-spacing:0}
+
+.leaflet-container{background:#000;font:12px var(--ff)}
+.leaflet-tooltip.etq{background:var(--tip-bg);color:var(--tip-fg);border:2px solid var(--tip-bc);border-radius:var(--tip-r);box-shadow:none;font-weight:700;text-shadow:none}
+html:not([data-theme=terminal]) .leaflet-tooltip.etq{border-width:1px;font-weight:600;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+.leaflet-tooltip.etq::before{display:none}
+.leaflet-control-attribution{background:rgba(0,0,0,.6)!important;color:#cbd5e1!important}
+.leaflet-control-attribution a{color:#93c5fd!important}
+.leaflet-bar a{background:var(--sec-bg)!important;color:var(--sec-fg)!important}
+html[data-theme=terminal] .leaflet-bar a{background:#9aa5af!important;color:#000!important;border-radius:0!important}
+</style>
+<script>
+  // Aplica el tema guardado antes de dibujar la página (evita un parpadeo)
+  try { document.documentElement.dataset.theme = localStorage.getItem("cvg-tema") || "terminal"; }
+  catch (e) { document.documentElement.dataset.theme = "terminal"; }
+</script>
+</head>
+<body data-s="DESCONECTADO">
+<div class="wrap">
+  <header>
+    <div>
+      <h1><span class="badge">CVG</span>Cerco Virtual Ganadero</h1>
+      <p class="sub">Monitoreo de collares LoRa · 915 MHz · <span id="conexion">conectando…</span></p>
+    </div>
+    <div class="derecha">
+    <div class="tema">
+      <label for="selTema">Tema</label>
+      <select id="selTema">
+        <option value="terminal">Terminal</option>
+        <option value="clasico">Anterior</option>
+        <option value="pro">Profesional</option>
+      </select>
+    </div>
+    <div class="board">
+      <div class="lamp" aria-hidden="true"></div>
+      <div><div class="big" id="estadoGeneral">DESCONECTADO</div>
+      <div class="who" id="resumen">Esperando datos de la base</div></div>
+    </div>
+    </div>
+  </header>
+
+  <div id="banner" role="alert">
+    <div><b id="bannerTitulo">¡Vaca fuera del cerco!</b><div id="bannerTexto"></div></div>
+    <div class="row">
+      <button class="sec" id="bCentrar">Ver en mapa</button>
+      <button class="bad" id="bReconocer">Silenciar alarma</button>
+    </div>
+  </div>
+
+  <div class="main">
+    <section class="panel mapa">
+      <h2>Mapa del potrero</h2>
+      <div id="mapa"></div>
+    </section>
+
+    <div class="col">
+      <section class="panel">
+        <h2>Collares</h2>
+        <div id="tarjetas"></div>
+      </section>
+
+      <section class="panel">
+        <h2>Alarma de la PC</h2>
+        <div class="row">
+          <button class="ok" id="bSonido">Activar sonido</button>
+          <button class="sec" id="bProbar">Probar</button>
+        </div>
+        <label for="vol">Volumen de la sirena</label>
+        <input id="vol" type="range" min="0" max="1" step="0.05" value="0.6">
+        <div class="nota" id="notaSonido">El navegador solo deja sonar la alarma después de que hagas clic en "Activar sonido".</div>
+      </section>
+
+      <section class="panel">
+        <h2>Cerco</h2>
+        <div class="dos">
+          <div><label for="lat">Latitud</label><input id="lat" type="number" step="0.000001"></div>
+          <div><label for="lon">Longitud</label><input id="lon" type="number" step="0.000001"></div>
+        </div>
+        <div class="dos">
+          <div><label for="radio">Radio (m)</label><input id="radio" type="number" min="10" max="5000" step="1"></div>
+          <div><label for="destino">Enviar a</label><select id="destino"><option value="0">Todos</option></select></div>
+        </div>
+        <div class="row" style="margin-top:12px">
+          <button id="bEnviar">Enviar cerco</button>
+          <button class="sec" id="bPing">Pedir posición</button>
+        </div>
+        <div class="nota">Clic en el mapa = nuevo centro. Franja de advertencia: <span id="txtBanda">8</span> m.</div>
+        <div class="nota" id="estadoEnvio"></div>
+      </section>
+
+      <section class="panel">
+        <h2>Bitácora</h2>
+        <div id="log" role="log"></div>
+      </section>
+    </div>
+  </div>
+
+  <div class="pie">Zona segura · franja de advertencia · límite del cerco — telemetría guardada en dashboard/registros/</div>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+const INICIAL = {{ inicial|safe }};
+let COLORES = {0:"#5dff8a", 1:"#ffb000", 2:"#ff5a4d", 3:"#7d8a95"};
+let LINEA = "#e3e8ec", CENTRO = "#58d6ff";
+const NOMBRES = {0:"Segura", 1:"Advertencia", 2:"Fuera", 3:"Sin GPS"};
+const SEG_SIN_SENAL = 30, MAX_RASTRO = 60;
+
+let cerco = INICIAL.cerco;
+let conexion = {conectado:false, puerto:null};
+const collares = {}, capas = {}, pendientes = new Set(), estadoPrevio = {};
+
+/* ================= Mapa ================= */
+const mapa = L.map("mapa").setView([cerco.lat, cerco.lon], 18);
+L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+  {maxZoom:20, maxNativeZoom:19, attribution:"Imágenes © Esri"}).addTo(mapa);
+
+const circuloLimite = L.circle([cerco.lat, cerco.lon], {radius:cerco.radio, color:"#ff5a4d", weight:2, fillColor:"#ffb000", fillOpacity:.14}).addTo(mapa);
+const circuloSeguro = L.circle([cerco.lat, cerco.lon], {radius:1, color:"#5dff8a", weight:2, dashArray:"6 6", fillColor:"#5dff8a", fillOpacity:.10}).addTo(mapa);
+const marcaCentro  = L.circleMarker([cerco.lat, cerco.lon], {radius:4, color:"#58d6ff", weight:2, fillColor:"#000", fillOpacity:1}).addTo(mapa);
+const vistaPrevia  = L.circle([0,0], {radius:1, color:"#58d6ff", weight:2, dashArray:"4 6", fill:false});
+
+/* ================= Temas ================= */
+function aplicarTema(t){
+  document.documentElement.dataset.theme = t;
+  try { localStorage.setItem("cvg-tema", t); } catch {}
+  const v = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  COLORES = {0:v("--ok"), 1:v("--warn"), 2:v("--bad"), 3:v("--gris")};
+  LINEA = v("--linea"); CENTRO = v("--centro");
+  circuloLimite.setStyle({color:COLORES[2], fillColor:COLORES[1]});
+  circuloSeguro.setStyle({color:COLORES[0], fillColor:COLORES[0]});
+  marcaCentro.setStyle({color:CENTRO});
+  vistaPrevia.setStyle({color:CENTRO});
+  Object.entries(capas).forEach(([id, c]) => {
+    c.marcador.setStyle({color:LINEA, fillColor:COLORES[collares[id]?.estado ?? 3]});
+    c.rastro.setStyle({color:LINEA});
+  });
+}
+$("#selTema").value = document.documentElement.dataset.theme;
+$("#selTema").onchange = e => aplicarTema(e.target.value);
+
+const banda = r => Math.min(cerco.banda, r / 2);
+function dibujarCerco(){
+  const c = [cerco.lat, cerco.lon];
+  circuloLimite.setLatLng(c).setRadius(cerco.radio);
+  circuloSeguro.setLatLng(c).setRadius(Math.max(cerco.radio - banda(cerco.radio), .5));
+  marcaCentro.setLatLng(c);
+  $("#txtBanda").textContent = banda(cerco.radio).toFixed(0);
+}
+function llenarFormulario(){
+  $("#lat").value = cerco.lat.toFixed(6); $("#lon").value = cerco.lon.toFixed(6); $("#radio").value = Math.round(cerco.radio);
+}
+function actualizarVistaPrevia(){
+  const lat = +$("#lat").value, lon = +$("#lon").value, r = +$("#radio").value;
+  if (!lat || !lon || !r) return;
+  vistaPrevia.setLatLng([lat, lon]).setRadius(r);
+  if (!mapa.hasLayer(vistaPrevia)) vistaPrevia.addTo(mapa);
+}
+mapa.on("click", e => { $("#lat").value = e.latlng.lat.toFixed(6); $("#lon").value = e.latlng.lng.toFixed(6); actualizarVistaPrevia(); });
+["lat","lon","radio"].forEach(id => $("#" + id).addEventListener("input", actualizarVistaPrevia));
+INICIAL.ids.forEach(id => { const o = document.createElement("option"); o.value = id; o.textContent = "Collar " + id; $("#destino").appendChild(o); });
+
+/* ================= Collares ================= */
+function capaDe(id){
+  if (!capas[id]) {
+    capas[id] = {
+      marcador: L.circleMarker([0,0], {radius:11, color:LINEA, weight:2, fillOpacity:.95})
+                 .bindTooltip("VACA " + id, {permanent:true, direction:"top", offset:[0,-12], className:"etq"}),
+      rastro: L.polyline([], {color:LINEA, weight:2, opacity:.5, dashArray:"2 4"}),
+      puntos: [], enMapa: false
+    };
+  }
+  return capas[id];
+}
+const pctRssi = r => Math.max(0, Math.min(100, (r + 125) / 85 * 100));
+const ahoraS = () => Date.now() / 1000;
+const esVieja = d => ahoraS() - d.ts > SEG_SIN_SENAL;
+function hace(ts){ const s = Math.round(ahoraS() - ts); return s < 60 ? s + " s" : Math.round(s / 60) + " min"; }
+
+function actualizarCollar(d){
+  const antes = estadoPrevio[d.id];
+  collares[d.id] = d; estadoPrevio[d.id] = d.estado;
+  const capa = capaDe(d.id);
+  if (!(d.lat === 0 && d.lon === 0)) {
+    const p = [d.lat, d.lon];
+    capa.marcador.setLatLng(p);
+    capa.puntos.push(p); if (capa.puntos.length > MAX_RASTRO) capa.puntos.shift();
+    capa.rastro.setLatLngs(capa.puntos);
+    if (!capa.enMapa) { capa.rastro.addTo(mapa); capa.marcador.addTo(mapa); capa.enMapa = true; }
+  }
+  capa.marcador.setStyle({fillColor: COLORES[d.estado] || COLORES[3]});
+  if (d.estado === 2 && antes !== 2) nuevaInfraccion(d);
+  if (antes === 2 && d.estado !== 2) log(`Vaca ${d.id} regresó al cerco (${NOMBRES[d.estado]}).`, "ok");
+  pintar();
+}
+
+function pintar(){
+  const ids = INICIAL.ids.slice();
+  Object.keys(collares).forEach(k => { if (!ids.includes(+k)) ids.push(+k); });
+  $("#tarjetas").innerHTML = ids.map(id => {
+    const d = collares[id];
+    if (!d) return `<div class="vaca vieja"><div class="t">VACA ${id}<span class="st">Sin datos</span></div></div>`;
+    const vieja = esVieja(d);
+    const pend = pendientes.has(id) ? " · cerco pendiente" : "";
+    return `<div class="vaca e${d.estado} ${vieja ? "vieja" : ""}">
+      <div class="t">VACA ${id}<span class="st">${vieja ? "Sin señal" : NOMBRES[d.estado]}</span></div>
+      <div class="f"><span>Distancia al centro</span><span>${d.dist >= 0 ? d.dist.toFixed(1) + " m" : "—"}</span></div>
+      <div class="f"><span>Satélites</span><span>${d.sats}</span></div>
+      <div class="f"><span>RSSI / SNR</span><span>${d.rssi} dBm / ${d.snr.toFixed(1)} dB</span></div>
+      <div class="meter"><i style="width:${pctRssi(d.rssi)}%"></i></div>
+      <div class="f"><span>Paquetes perdidos</span><span>${d.perdida_pct ?? 0} %</span></div>
+      <div class="f"><span>Último reporte</span><span>hace ${hace(d.ts)}${pend}</span></div>
+    </div>`;
+  }).join("");
+  Object.entries(capas).forEach(([id, c]) => { const d = collares[id]; c.marcador.setStyle({fillOpacity: d && esVieja(d) ? .35 : .95}); });
+  evaluarAlarma();
+}
+setInterval(pintar, 2000);
+
+/* ================= Alarma ================= */
+const reconocidas = new Set();   // vacas fuera cuya alarma ya se silenció
+let actx = null, osc = null, gSirena = null, sirenaT = null, sonidoOn = false;
+
+function prepararAudio(){
+  if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+  return actx.resume();
+}
+function sirena(encender){
+  if (encender && !osc && actx && actx.state === "running") {
+    osc = actx.createOscillator(); osc.type = "square";
+    gSirena = actx.createGain(); gSirena.gain.value = +$("#vol").value * .25;
+    osc.connect(gSirena).connect(actx.destination); osc.start();
+    let alto = false;
+    osc.frequency.value = 700;
+    sirenaT = setInterval(() => { alto = !alto; osc.frequency.setTargetAtTime(alto ? 1150 : 700, actx.currentTime, .04); }, 450);
+  } else if (!encender && osc) {
+    clearInterval(sirenaT); try { osc.stop(); } catch {} osc.disconnect(); osc = null;
+  }
+}
+$("#vol").oninput = e => { if (gSirena) gSirena.gain.value = +e.target.value * .25; };
+
+function vacasFuera(){ return Object.values(collares).filter(d => d.estado === 2).map(d => d.id); }
+
+function evaluarAlarma(){
+  const fuera = vacasFuera();
+  for (const id of [...reconocidas]) if (!fuera.includes(id)) reconocidas.delete(id);
+  const sinReconocer = fuera.filter(id => !reconocidas.has(id));
+
+  // Estado general (lámpara del encabezado)
+  const vals = Object.values(collares);
+  let s = !conexion.conectado ? "DESCONECTADO" : fuera.length ? "ALERTA" : vals.some(d => d.estado === 1) ? "ADVERTENCIA" : "NORMAL";
+  document.body.dataset.s = s;
+  $("#estadoGeneral").textContent = {NORMAL:"Todo en orden", ALERTA:"Alerta", ADVERTENCIA:"Advertencia", DESCONECTADO:"Desconectado"}[s];
+  const dentro = vals.filter(d => d.estado === 0 || d.estado === 1).length;
+  $("#resumen").textContent = vals.length ? `${dentro} dentro · ${fuera.length} fuera · ${vals.filter(d => d.estado === 3).length} sin GPS` : "Esperando datos de la base";
+
+  // Banner
+  const b = $("#banner");
+  if (fuera.length) {
+    b.classList.add("on");
+    b.classList.toggle("reconocida", sinReconocer.length === 0);
+    $("#bannerTitulo").textContent = fuera.length === 1 ? `¡Vaca ${fuera[0]} fuera del cerco!` : `¡Vacas ${fuera.join(" y ")} fuera del cerco!`;
+    $("#bannerTexto").textContent = fuera.map(id => {
+      const d = collares[id];
+      return `Vaca ${id}: ${d.dist.toFixed(1)} m del centro (límite ${cerco.radio.toFixed(0)} m)${esVieja(d) ? " · SIN SEÑAL, última posición conocida" : ""}`;
+    }).join(" | ") + (sinReconocer.length ? "" : " · alarma silenciada");
+    $("#bReconocer").disabled = sinReconocer.length === 0;
+    document.title = (Math.floor(Date.now() / 1000) % 2 ? "⚠ " : "") + "ALERTA · CVG";
+  } else {
+    b.classList.remove("on");
+    document.title = "CVG · Cerco Virtual Ganadero";
+  }
+  sirena(sonidoOn && sinReconocer.length > 0);
+}
+
+function nuevaInfraccion(d){
+  reconocidas.delete(d.id);
+  log(`ALERTA: vaca ${d.id} salió del cerco (${d.dist.toFixed(1)} m del centro).`, "err");
+  if ("Notification" in window && Notification.permission === "granted") {
+    try { new Notification("¡Vaca fuera del cerco!", {body:`Vaca ${d.id} a ${d.dist.toFixed(1)} m del centro`, tag:"vaca-" + d.id, requireInteraction:true}); } catch {}
+  }
+  if (!sonidoOn) $("#notaSonido").textContent = "⚠ Hay una vaca fuera, pero el sonido está desactivado. Pulsa \"Activar sonido\".";
+}
+
+$("#bSonido").onclick = async () => {
+  if (!sonidoOn) {
+    await prepararAudio();
+    sonidoOn = true;
+    if ("Notification" in window && Notification.permission === "default") Notification.requestPermission();
+    $("#bSonido").textContent = "Desactivar sonido"; $("#bSonido").className = "sec";
+    $("#notaSonido").textContent = "Sonido activo: la PC sonará cuando una vaca salga del cerco.";
+  } else {
+    sonidoOn = false; sirena(false);
+    $("#bSonido").textContent = "Activar sonido"; $("#bSonido").className = "ok";
+    $("#notaSonido").textContent = "Sonido desactivado. La alerta seguirá apareciendo en pantalla.";
+  }
+  evaluarAlarma();
+};
+$("#bProbar").onclick = async () => {
+  await prepararAudio();
+  const antes = sonidoOn; sonidoOn = true; sirena(true);
+  setTimeout(() => { sirena(false); sonidoOn = antes; evaluarAlarma(); }, 2000);
+};
+$("#bReconocer").onclick = () => {
+  vacasFuera().forEach(id => reconocidas.add(id));
+  log("Alarma silenciada. Volverá a sonar si otra vaca sale o si esta vuelve a salir.", "me");
+  evaluarAlarma();
+};
+$("#bCentrar").onclick = () => {
+  const pts = vacasFuera().map(id => collares[id]).filter(d => !(d.lat === 0 && d.lon === 0)).map(d => [d.lat, d.lon]);
+  pts.push([cerco.lat, cerco.lon]);
+  mapa.fitBounds(L.latLngBounds(pts).pad(.3));
+};
+
+/* ================= Bitácora ================= */
+function log(t, c){
+  const l = $("#log"), d = document.createElement("div");
+  d.textContent = new Date().toLocaleTimeString() + "  " + t; if (c) d.className = c;
+  l.prepend(d); while (l.childElementCount > 200) l.lastChild.remove();
+}
+function ponerConexion(c){
+  conexion = c;
+  $("#conexion").textContent = c.conectado ? "base en " + c.puerto : "base desconectada";
+  evaluarAlarma();
+}
+
+/* ================= Eventos del servidor ================= */
+const es = new EventSource("/eventos");
+es.addEventListener("snapshot", e => {
+  const s = JSON.parse(e.data);
+  cerco = s.cerco; dibujarCerco(); llenarFormulario();
+  s.pendientes.forEach(id => pendientes.add(id));
+  Object.values(s.collares).forEach(d => { estadoPrevio[d.id] = d.estado; actualizarCollar(d); });
+  ponerConexion(s.conexion);
+});
+es.addEventListener("telemetria", e => actualizarCollar(JSON.parse(e.data)));
+es.addEventListener("cerco", e => {
+  const d = JSON.parse(e.data);
+  cerco = {lat:d.lat, lon:d.lon, radio:d.radio, banda:d.banda};
+  d.pendientes.forEach(id => pendientes.add(id));
+  dibujarCerco(); mapa.removeLayer(vistaPrevia); pintar();
+});
+es.addEventListener("ack", e => {
+  const d = JSON.parse(e.data); pendientes.delete(d.id);
+  $("#estadoEnvio").textContent = `Collar ${d.id} confirmó el cerco.`; pintar();
+});
+es.addEventListener("ack_fallido", e => {
+  const d = JSON.parse(e.data); pendientes.delete(d.id);
+  $("#estadoEnvio").textContent = `Collar ${d.id} no respondió. Revisa el alcance y vuelve a enviar.`; pintar();
+});
+es.addEventListener("sistema", e => {
+  const d = JSON.parse(e.data);
+  if (d.msg.startsWith("ALERTA")) return;   // la alerta ya se registra con más detalle
+  log(d.msg, /perdió|ERROR|no confirmó/.test(d.msg) ? "err" : "");
+  if (d.msg.startsWith("Conectado") || d.msg.startsWith("Modo simulación")) ponerConexion({conectado:true, puerto:d.msg.includes(" en ") ? d.msg.split(" en ").pop() : "SIMULACION"});
+  if (d.msg.startsWith("Se perdió")) ponerConexion({conectado:false, puerto:null});
+});
+es.onerror = () => { $("#conexion").textContent = "reconectando con el servidor…"; };
+
+/* ================= Formulario ================= */
+$("#bEnviar").onclick = async () => {
+  const cuerpo = {lat:+$("#lat").value, lon:+$("#lon").value, radio:+$("#radio").value, destino:+$("#destino").value};
+  const r = await fetch("/api/cerco", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(cuerpo)});
+  const j = await r.json();
+  $("#estadoEnvio").textContent = j.ok ? "Enviado. Esperando confirmación de " + j.objetivos.map(i => "collar " + i).join(" y ") + "…" : "Error: " + j.error;
+};
+$("#bPing").onclick = () => { fetch("/api/ping", {method:"POST"}); log("PING enviado a los collares.", "me"); };
+
+aplicarTema(document.documentElement.dataset.theme || "terminal");
+dibujarCerco(); llenarFormulario(); pintar();
+</script>
+</body>
+</html>

@@ -1,0 +1,4 @@
+dashboard/registros/
+__pycache__/
+*.pyc
+.venv/
